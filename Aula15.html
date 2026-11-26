@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 16 - Soma 10</title>
+    <link rel="stylesheet" href="formata.css">
+    <style>
+        body { background-color: lightcyan; }
+        main {
+            position: fixed;
+            top: 12%;
+            left: 3%;
+            width: 94%;
+            height: 82%;
+        }
+        .jog { width: 65%; float: left; }
+        .resp { width: 30%; float: right; }
+        table { border-collapse: collapse; }
+        td { padding: 4px; }
+        #grade input {
+            width: 55px;
+            height: 55px;
+            text-align: center;
+            font-size: 18px;
+        }
+        .acoes { margin-top: 10px; }
+        .acoes input,
+        .acoes button {
+            width: 90px;
+            height: 40px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Aula 16 - Soma 10</h1>
+    </header>
+    <main>
+        <div class="jog">
+            <h3><u>Jogo de 16 quadrados</u></h3>
+            <p>Preencha os 16 quadrados com números inteiros. Nenhum campo pode ser 0, exceto no máximo um único campo. Todas as linhas, colunas e duas diagonais devem somar <strong>10</strong>.</p>
+            <form id="formulario">
+                <table id="grade"></table>
+                <div class="acoes">
+                    <input type="reset" value="Limpar">
+                    <button type="button" onclick="jogo()">Enviar</button>
+                </div>
+            </form>
+        </div>
+        <div id="resp" class="resp"></div>
+    </main>
+
+<script>
+    const tamanho = 4;
+    const alvo = 10;
+
+    function criarGrade() {
+        const grade = document.getElementById("grade");
+
+        for (let linha = 0; linha < tamanho; linha++) {
+            const tr = document.createElement("tr");
+
+            for (let coluna = 0; coluna < tamanho; coluna++) {
+                const td = document.createElement("td");
+                const input = document.createElement("input");
+                input.type = "text";
+                input.inputMode = "numeric";
+                input.id = `c${linha}_${coluna}`;
+                input.name = input.id;
+                input.setAttribute("aria-label", `Quadrado ${linha * tamanho + coluna + 1}`);
+                td.appendChild(input);
+                tr.appendChild(td);
+            }
+
+            grade.appendChild(tr);
+        }
+    }
+
+    function jogo() {
+        let vazios = 0;
+        let zeros = 0;
+        let invalidos = 0;
+        let erros = 0;
+        let resultado = "";
+
+        for (let linha = 0; linha < tamanho; linha++) {
+            for (let coluna = 0; coluna < tamanho; coluna++) {
+                const input = document.getElementById(`c${linha}_${coluna}`);
+
+                if (input.value.trim() === "") {
+                    vazios++;
+                } else {
+                    const valor = Number(input.value);
+
+                    if (!Number.isInteger(valor) || valor < 0) {
+                        invalidos++;
+                    } else if (valor === 0) {
+                        zeros++;
+                    }
+                }
+            }
+        }
+
+        if (vazios > 0) {
+            resultado += `<p>Preencha ${vazios} quadrado(s) vazio(s).</p>`;
+        } else if (invalidos > 0) {
+            resultado += `<p><strong>Use apenas números inteiros iguais ou maiores que zero.</strong></p>`;
+        } else if (zeros > 1) {
+            resultado += `<p><strong>No máximo um campo pode ser 0.</strong></p>`;
+        } else {
+            for (let linha = 0; linha < tamanho; linha++) {
+                let soma = 0;
+
+                for (let coluna = 0; coluna < tamanho; coluna++) {
+                    soma += Number(document.getElementById(`c${linha}_${coluna}`).value);
+                }
+
+                if (soma === alvo) {
+                    resultado += `<p>Linha ${linha + 1}: CORRETA</p>`;
+                } else {
+                    resultado += `<p>Linha ${linha + 1}: ERRADA (soma ${soma})</p>`;
+                    erros++;
+                }
+            }
+
+            for (let coluna = 0; coluna < tamanho; coluna++) {
+                let soma = 0;
+
+                for (let linha = 0; linha < tamanho; linha++) {
+                    soma += Number(document.getElementById(`c${linha}_${coluna}`).value);
+                }
+
+                if (soma === alvo) {
+                    resultado += `<p>Coluna ${coluna + 1}: CORRETA</p>`;
+                } else {
+                    resultado += `<p>Coluna ${coluna + 1}: ERRADA (soma ${soma})</p>`;
+                    erros++;
+                }
+            }
+
+            let diagonalPrincipal = 0;
+            let diagonalSecundaria = 0;
+
+            for (let i = 0; i < tamanho; i++) {
+                diagonalPrincipal += Number(document.getElementById(`c${i}_${i}`).value);
+                diagonalSecundaria += Number(document.getElementById(`c${i}_${tamanho - 1 - i}`).value);
+            }
+
+            if (diagonalPrincipal === alvo) {
+                resultado += `<p>Diagonal principal: CORRETA</p>`;
+            } else {
+                resultado += `<p>Diagonal principal: ERRADA (soma ${diagonalPrincipal})</p>`;
+                erros++;
+            }
+
+            if (diagonalSecundaria === alvo) {
+                resultado += `<p>Diagonal secundária: CORRETA</p>`;
+            } else {
+                resultado += `<p>Diagonal secundária: ERRADA (soma ${diagonalSecundaria})</p>`;
+                erros++;
+            }
+
+            if (erros === 0) {
+                resultado += `<p><strong>Parabéns! Todas as somas são 10.</strong></p>`;
+            } else {
+                resultado += `<p><strong>Tente novamente! ${erros} soma(s) errada(s).</strong></p>`;
+            }
+        }
+
+        document.getElementById("resp").innerHTML = resultado;
+    }
+
+    criarGrade();
+</script>
+</body>
+</html>
+
+
